@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mis programas</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#3a6ea5;color:#fff;font-family:Tahoma,"Microsoft Sans Serif",Geneva,sans-serif;-webkit-tap-highlight-color:transparent}
+#menu{min-height:100%;padding:32px 16px;display:flex;flex-direction:column;align-items:center;gap:28px}
+#menu h1{font-size:24px;margin:0;font-weight:700}
+#iconos{display:grid;grid-template-columns:repeat(2,minmax(140px,230px));gap:18px}
+#iconos button{background:none;border:1px solid transparent;color:#fff;font:16px Tahoma,sans-serif;padding:12px;cursor:pointer;border-radius:3px}
+#iconos button:hover,#iconos button:focus-visible{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5);outline:0}
+#iconos span{display:block;height:120px;margin-bottom:10px;background:#fff center/contain no-repeat;border:2px solid #d4d0c8}
+#ventana{position:fixed;inset:0;display:none;flex-direction:column}
+#ventana.abierta{display:flex}
+#barra{height:40px;flex:none;display:flex;align-items:center;gap:6px;padding:0 6px 0 12px;background:linear-gradient(90deg,#0a246a,#a6caf0);font-weight:700;font-size:15px}
+#barra span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w{background:#d4d0c8;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;font-family:inherit;cursor:pointer;padding:0}
+.w:active{border-color:#404040 #fff #fff #404040}
+.w:disabled{color:#808080}
+#barra .w{width:38px;height:30px;font-weight:700;font-size:16px}
+#area{flex:1;position:relative;overflow:hidden}
+#escena{position:absolute;transform-origin:0 0;overflow:hidden}
+#escena>*{position:absolute;margin:0}
+#escena img{display:block;user-select:none;-webkit-user-drag:none}
+#escena .t{line-height:1.15}
+#escena input[type=text]{border:2px solid;border-color:#808080 #fff #fff #808080;padding:0 4px;font-family:inherit;border-radius:0}
+#escena label{display:flex;align-items:center;gap:6px;font-weight:700;cursor:pointer}
+#escena label input{margin:0;width:1.1em;height:1.1em;flex:none}
+#escena .marco{border:1px solid #9aa7b8;pointer-events:none}
+#escena .marco i{position:absolute;top:-.65em;left:8px;padding:0 4px;font-style:normal;background:inherit}
+#dlg{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);padding:14px;z-index:9}
+#dlg.abierta{display:flex}
+#caja{background:#d4d0c8;color:#000;border:2px solid;border-color:#fff #404040 #404040 #fff;width:100%;max-width:440px;max-height:100%;overflow:auto;font-size:16px}
+#caja header{background:linear-gradient(90deg,#0a246a,#a6caf0);color:#fff;font-weight:700;padding:7px 10px;min-height:33px}
+#caja p{margin:16px 14px;white-space:pre-line;line-height:1.4;overflow-wrap:anywhere}
+#caja .op{display:block;width:calc(100% - 28px);margin:8px 14px;padding:10px;text-align:left;font-size:16px}
+#caja input{width:calc(100% - 28px);margin:6px 14px;padding:8px;font-size:16px;border:2px solid;border-color:#808080 #fff #fff #808080;border-radius:0}
+#caja footer{display:flex;justify-content:center;gap:10px;padding:12px}
+#caja footer .w{min-width:92px;height:36px;font-size:15px}
+#iconos button .emoji{background:#fff;display:flex;align-items:center;justify-content:center;font-size:64px;line-height:1}
+#escena.panel{position:static;transform:none!important;width:100%;height:100%;overflow:auto;background:#d4d0c8;color:#000}
+.doc{max-width:720px;margin:0 auto;padding:18px 18px 40px}
+.doc h2{margin:.2em 0 .6em;font-size:22px}
+.doc p{line-height:1.45;margin:.5em 0}
+.doc label{display:block;margin:12px 0 4px;font-weight:700}
+#escena.panel .doc input[type=text],#escena.panel .doc textarea{display:block;width:100%;margin-top:4px;padding:8px;font:inherit;font-weight:400;border:2px solid;border-color:#808080 #fff #fff #808080;border-radius:0}
+.doc textarea{resize:vertical}
+.doc .fila{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.doc .w{min-width:96px;height:38px;padding:0 14px;font-size:15px}
+.doc .nota{font-size:14px;color:#404040;border-top:1px solid #aaa;padding-top:10px;margin-top:18px}
+.doc code{background:#cfe3cf;padding:0 3px}
+.cmd{background:#0a0a0a;color:#d6ffd6;padding:12px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:Consolas,monospace;font-size:13px;border:2px solid;border-color:#808080 #fff #fff #808080}
+.consola{background:#0a1a6a;color:#fff;padding:14px;white-space:pre-wrap;font-family:Consolas,monospace;font-size:14px}
+.demo{background:#fff6c0;border:1px solid #c9b43a;color:#5a4a00;padding:8px 12px;margin-bottom:14px;font-size:14px}
+.inv{width:100%;border-collapse:collapse}
+.inv th,.inv td{border:1px solid #9aa7b8;padding:6px 8px;text-align:left;vertical-align:top;font-size:14px;word-break:break-word}
+.inv th{background:#0a246a;color:#fff;white-space:nowrap;width:40%}
+.iconos-fila{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.iconos-fila .ic{width:72px;height:72px;padding:6px;background:#d4d0c8;border:2px solid;border-color:#fff #404040 #404040 #fff;cursor:pointer}
+.iconos-fila .ic.sel{border-color:#404040 #fff #fff #404040;background:#b9d0f0}
+.iconos-fila .ic img{width:100%;height:100%;object-fit:contain}
+.casillas{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:4px;margin:10px 0}
+.casillas label{font-weight:700;display:flex;align-items:center;gap:4px}
+#sw{display:flex;flex-direction:column;gap:6px;margin:10px 0}#sw .opt{text-align:left}
+</style>
+</head>
+<body>
+<main id="menu"><h1>Mis programas</h1><div id="iconos"></div></main>
+<section id="ventana"><div id="barra"><span></span><button class="w" id="ayuda" aria-label="Ayuda">?</button><button class="w" id="cerrar" aria-label="Cerrar">X</button></div><div id="area"><div id="escena"></div></div></section>
+<div id="dlg"><div id="caja" role="dialog" aria-modal="true"></div></div>
+<script>
+const IMG = /*IMG*/{};
+const PREGUNTAS = /*PREGUNTAS*/[];
+/*APP*/
+</script>
+</body>
+</html>
